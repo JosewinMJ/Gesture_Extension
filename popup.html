@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Gesture Control Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-color: #06060a;
+      --card-bg: rgba(18, 18, 28, 0.5);
+      --card-border: rgba(255, 255, 255, 0.06);
+      --accent-color: #6366f1;
+      --accent-gradient: linear-gradient(135deg, #6366f1, #8b5cf6);
+      --accent-glow: 0 0 16px rgba(99, 102, 241, 0.3);
+      --accent-cyan: #06b6d4;
+      --cyan-glow: 0 0 16px rgba(6, 182, 212, 0.3);
+      --text-main: #f4f4f5;
+      --text-muted: #a1a1aa;
+      --text-secondary: #71717a;
+      --success: #10b981;
+      --success-bg: rgba(16, 185, 129, 0.08);
+      --error: #ef4444;
+      --error-bg: rgba(239, 68, 68, 0.08);
+      --warning: #f59e0b;
+      --warning-bg: rgba(245, 158, 11, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      width: 350px;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding: 18px;
+      overflow-x: hidden;
+      background-image: 
+        radial-gradient(circle at 10% 0%, rgba(99, 102, 241, 0.06) 0%, transparent 40%),
+        radial-gradient(circle at 90% 100%, rgba(6, 182, 212, 0.05) 0%, transparent 40%);
+    }
+
+    /* Scrollbars */
+    ::-webkit-scrollbar {
+      width: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.1);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--card-border);
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      font-size: 22px;
+      filter: drop-shadow(0 0 8px rgba(99, 102, 241, 0.4));
+      animation: pulse-icon 2s infinite ease-in-out;
+    }
+
+    @keyframes pulse-icon {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+
+    h1 {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, #ffffff, #c084fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .status-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.03);
+      padding: 4px 10px;
+      border-radius: 20px;
+      border: 1px solid var(--card-border);
+      transition: all 0.3s ease;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: var(--text-secondary);
+      transition: all 0.3s ease;
+    }
+
+    .status-dot.active {
+      background-color: var(--success);
+      box-shadow: 0 0 10px var(--success);
+      animation: pulse-green 1.8s infinite ease-in-out;
+    }
+
+    @keyframes pulse-green {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.6; transform: scale(1.2); }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .card:hover {
+      border-color: rgba(255, 255, 255, 0.12);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .setting-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .setting-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .setting-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .setting-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .setting-desc {
+      font-size: 10px;
+      color: var(--text-muted);
+      line-height: 1.3;
+    }
+
+    /* Switch Style */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 46px;
+      height: 25px;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: rgba(255, 255, 255, 0.08);
+      transition: .3s cubic-bezier(0.4, 0, 0.2, 1);
+      border-radius: 24px;
+      border: 1px solid var(--card-border);
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 17px;
+      width: 17px;
+      left: 3px;
+      bottom: 3px;
+      background-color: #fff;
+      transition: .3s cubic-bezier(0.4, 0, 0.2, 1);
+      border-radius: 50%;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+    }
+
+    input:checked + .slider {
+      background: var(--accent-gradient);
+      box-shadow: var(--accent-glow);
+      border-color: rgba(139, 92, 246, 0.4);
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(21px);
+    }
+
+    /* Sensitivity Slider */
+    .range-container {
+      width: 100%;
+      margin-top: 8px;
+    }
+
+    .range-labels {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 6px;
+      font-size: 10px;
+      color: var(--text-secondary);
+      font-weight: 700;
+      padding: 0 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .range-labels span {
+      transition: color 0.2s;
+    }
+
+    .range-labels span.selected {
+      color: var(--accent-cyan);
+    }
+
+    input[type=range] {
+      -webkit-appearance: none;
+      width: 100%;
+      background: transparent;
+    }
+
+    input[type=range]:focus {
+      outline: none;
+    }
+
+    input[type=range]::-webkit-slider-runnable-track {
+      width: 100%;
+      height: 5px;
+      cursor: pointer;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 4px;
+    }
+
+    input[type=range]::-webkit-slider-thumb {
+      height: 15px;
+      width: 15px;
+      border-radius: 50%;
+      background: #ffffff;
+      cursor: pointer;
+      -webkit-appearance: none;
+      margin-top: -5px;
+      border: 2px solid var(--accent-color);
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.4);
+      transition: all 0.2s;
+    }
+
+    input[type=range]:hover::-webkit-slider-thumb {
+      transform: scale(1.15);
+      box-shadow: var(--accent-glow);
+    }
+
+    /* Live Feedback Card */
+    .feedback-card {
+      border: 1px solid rgba(99, 102, 241, 0.2);
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.04), rgba(6, 182, 212, 0.02));
+      animation: feedback-breathe 4s infinite ease-in-out;
+    }
+
+    @keyframes feedback-breathe {
+      0%, 100% { border-color: rgba(99, 102, 241, 0.2); }
+      50% { border-color: rgba(6, 182, 212, 0.35); }
+    }
+
+    .feedback-label {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      color: var(--accent-cyan);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .gesture-display {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .gesture-emoji {
+      font-size: 26px;
+      width: 46px;
+      height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      box-shadow: inset 0 0 10px rgba(255, 255, 255, 0.02);
+      transition: transform 0.2s;
+    }
+
+    .feedback-card:hover .gesture-emoji {
+      transform: scale(1.05) rotate(3deg);
+    }
+
+    .gesture-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .gesture-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .gesture-time {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    /* Permission Card */
+    .permission-card {
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      background: rgba(18, 18, 28, 0.4);
+      transition: border-color 0.3s, background 0.3s;
+    }
+    .permission-icon-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      color: var(--text-muted);
+      transition: all 0.3s;
+      flex-shrink: 0;
+    }
+    .camera-svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+    }
+    /* Dynamic states */
+    .permission-card.granted-state .permission-icon-container {
+      background: rgba(16, 185, 129, 0.06);
+      border-color: rgba(16, 185, 129, 0.15);
+      color: var(--success);
+    }
+    .permission-card.denied-state .permission-icon-container {
+      background: rgba(239, 68, 68, 0.06);
+      border-color: rgba(239, 68, 68, 0.15);
+      color: var(--error);
+    }
+
+    .status-text {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+
+    .status-text.granted { 
+      color: var(--success); 
+      background-color: var(--success-bg);
+    }
+    .status-text.denied { 
+      color: var(--error); 
+      background-color: var(--error-bg);
+    }
+
+    .permission-btn {
+      background: var(--accent-gradient);
+      border: none;
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: var(--accent-glow);
+      margin-top: 4px;
+    }
+
+    .permission-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+    }
+
+    .permission-btn:active {
+      transform: translateY(0);
+    }
+
+    /* Scrollable Gesture Directory */
+    .directory-title {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+      padding-left: 2px;
+      display: flex;
+      justify-content: space-between;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+    }
+
+    .directory-container {
+      max-height: 180px;
+      overflow-y: auto;
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.2);
+    }
+
+    .directory-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.02);
+      transition: background-color 0.2s;
+    }
+
+    .directory-item:last-child {
+      border-bottom: none;
+    }
+
+    .directory-item:hover {
+      background-color: rgba(255, 255, 255, 0.03);
+    }
+
+    .directory-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .directory-emoji {
+      font-size: 16px;
+      width: 22px;
+      text-align: center;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+    }
+
+    .directory-name {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .directory-action {
+      font-size: 9px;
+      font-weight: 800;
+      color: var(--accent-cyan);
+      background: rgba(6, 182, 212, 0.06);
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid rgba(6, 182, 212, 0.15);
+      letter-spacing: 0.2px;
+    }
+
+    /* Info Footer */
+    footer {
+      text-align: center;
+      font-size: 9px;
+      color: var(--text-secondary);
+      margin-top: 16px;
+      letter-spacing: 0.5px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="brand">
+      <img class="brand-icon" src="icons/icon48.png" alt="Logo" style="width: 24px; height: 24px; object-fit: contain;">
+      <h1>Gesture Control</h1>
+    </div>
+    <div class="status-badge">
+      <span class="status-dot" id="header-status-dot"></span>
+      <span id="header-status-text">Inactive</span>
+    </div>
+  </header>
+
+  <!-- Main Toggle Switch -->
+  <div class="card">
+    <div class="setting-row">
+      <div class="setting-info">
+        <span class="setting-label">Enable Gestures</span>
+        <span class="setting-desc">Toggles webcam & gesture tracking</span>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="gesture-enable-toggle" checked>
+        <span class="slider"></span>
+      </label>
+    </div>
+  </div>
+
+  <!-- Sensitivity Control -->
+  <div class="card">
+    <div class="setting-row" style="margin-bottom: 6px;">
+      <div class="setting-info">
+        <span class="setting-label">Swipe Sensitivity</span>
+        <span class="setting-desc">Lower threshold triggers swipes faster</span>
+      </div>
+    </div>
+    <div class="range-container">
+      <input type="range" id="sensitivity-slider" min="1" max="3" value="2" step="1">
+      <div class="range-labels">
+        <span id="label-low">Low</span>
+        <span id="label-med" class="selected">Medium</span>
+        <span id="label-high">High</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cooldown Control -->
+  <div class="card">
+    <div class="setting-row" style="margin-bottom: 6px;">
+      <div class="setting-info">
+        <span class="setting-label">Trigger Cooldown</span>
+        <span class="setting-desc">Time delay between successive triggers</span>
+      </div>
+    </div>
+    <div class="range-container">
+      <input type="range" id="cooldown-slider" min="400" max="3000" value="1000" step="100">
+      <div class="range-labels">
+        <span style="font-weight: 500; font-size: 9px;">0.4s</span>
+        <span id="label-cooldown" class="selected">1.0s</span>
+        <span style="font-weight: 500; font-size: 9px;">3.0s</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live Feedback -->
+  <div class="card feedback-card" id="feedback-panel">
+    <div class="feedback-label">Last Detected Gesture</div>
+    <div class="gesture-display">
+      <div class="gesture-emoji" id="last-gesture-emoji">💤</div>
+      <div class="gesture-info">
+        <span class="gesture-name" id="last-gesture-name">No Gestures Yet</span>
+        <span class="gesture-time" id="last-gesture-time">Perform a gesture to start</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Camera Permissions -->
+  <div class="card permission-card" id="camera-permission-card">
+    <div style="display: flex; gap: 14px; align-items: flex-start;">
+      <!-- Camera SVG Icon -->
+      <div class="permission-icon-container">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="camera-svg"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 4px; flex: 1;">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <span class="setting-label">Camera Access</span>
+          <span class="status-text denied" id="permission-status">Checking...</span>
+        </div>
+        <p class="setting-desc" style="margin-top: 1px;" id="permission-help-text">Checking permission state...</p>
+        <button class="permission-btn" id="grant-permission-btn" style="display:none;">Enable Camera Access</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Directory Header -->
+  <div class="directory-title">
+    <span>GESTURE DIRECTORY</span>
+    <span style="font-size: 9px; font-weight: 500;">18 Gestures Registered</span>
+  </div>
+
+  <!-- Directory List -->
+  <div class="directory-container">
+    <!-- Single Hand -->
+    <div class="directory-item">
+      <div class="directory-left">
+        <span class="directory-emoji">✊</span>
+        <span class="directory-name">Fist</span>
+      </div>
+      <span class="directory-action">Undo (Ctrl+Z)</span>
+    </div>
+    <div class="directory-item">
+      <div class="directory-left">
+        <span class="directory-emoji">✋</span>
+        <span class="directory-name">Open Palm</span>
+      </div>
+      <span class="directory-action">Redo (Ctrl+Y)</span>
+    </div>
+    <div class="directory-item">
+      <div class="directory-left">
+        <span class="directory-emoji">👆</span>
+        <span class="directory-name">Index Point Up</span>
+      </div>
+      <span class="directory-action">Scroll Up</span>
+    </div>
+    <div class="directory-item">
+      <div class="directory-left">
+        <span class="directory-emoji">👇</span>
+        <span class="directory-name">Index Point Down</span>
+      </div>
+      <span class="directory-action">Scroll Down</span>
+    </div>
+    <div class="directory-item">
+      <div class="directory-left">
+        <span class="directory-emoji">👈</span>
+        <span class="directory-name">Swipe Left</span>
+      </div>
+      <span class="directory-action">Go Back</span>
+    </div>
+    <div class="directory-item">
+      <div class="directory-left">
+        <span class="directory-emoji">👉</span>
+        <span class="directory-name">Swipe Right</span>
+      </div>
+      <span class="directory-action">Go Forward</span>
+    </div>
+    <div class="directory-item">
+      <div class="directory-left">
+        <span class="directory-emoji">✌️</span>
+        <span class="directory-name">Peace / V Sign</span>
+      </div>
+      <span class="directory-action">Copy (Ctrl+C)</span>
+    </div>
+    <div class="directory-item">
+      <div class="directory-left">
+        <span class="directory-emoji">🤟</span>
+        <span class="directory-name">Three Fingers</span>
+      </div>
+      <span class="directory-action">Paste (Ctrl+V)</span>
+    </div>
+    <div class="directory-item">
+      <div class="directory-left">
+        <span class="directory-emoji">🤙</span>
+        <span class="directory-name">Pinky & Thumb</span>
+      </div>
+      <span class="directory-action">Cut (Ctrl+X)</span>
+    </div>
+    <div class="directory-item">
+      <div class="directory-left">
+        <span class="directory-emoji">👍</span>
+        <span class="directory-name">Thumbs Up</span>
+      </div>
+      <span class="directory-action">Save (Ctrl+S)</span>
+    </div>
+    <div class="directory-item">
+      <div class="directory-left">
+        <span class="directory-emoji">👎</span>
+        <span class="directory-name">Thumbs Down</span>
+      </div>
+      <span class="directory-action">Close Tab</span>
+    </div>
+    <div class="directory-item">
+      <div class="directory-left">
+        <span class="directory-emoji">🤏</span>
+        <span class="directory-name">Pinch</span>
+      </div>
+      <span class="directory-action">Select All</span>
+    </div>
+    <div class="directory-item">
+      <div class="directory-left">
+        <span class="directory-emoji">🖐️</span>
+        <span class="directory-name">Four Fingers</span>
+      </div>
+      <span class="directory-action">New Tab</span>
+    </div>
+    <div class="directory-item">
+      <div class="directory-left">
+        <span class="directory-emoji">🤞</span>
+        <span class="directory-name">Crossed Fingers</span>
+      </div>
+      <span class="directory-action">Find (Ctrl+F)</span>
+    </div>
+    <div class="directory-item">
+      <div class="directory-left">
+        <span class="directory-emoji">👌</span>
+        <span class="directory-name">OK Sign</span>
+      </div>
+      <span class="directory-action">Screenshot</span>
+    </div>
+    <!-- Two Hands -->
+    <div class="directory-item">
+      <div class="directory-left">
+        <span class="directory-emoji">✊✊</span>
+        <span class="directory-name">Both Fists</span>
+      </div>
+      <span class="directory-action" style="color: var(--accent-purple); border-color: rgba(168, 85, 247, 0.2); background: rgba(168, 85, 247, 0.05);">Zoom In</span>
+    </div>
+    <div class="directory-item">
+      <div class="directory-left">
+        <span class="directory-emoji">✋✋</span>
+        <span class="directory-name">Both Palms</span>
+      </div>
+      <span class="directory-action" style="color: var(--accent-purple); border-color: rgba(168, 85, 247, 0.2); background: rgba(168, 85, 247, 0.05);">Zoom Out</span>
+    </div>
+    <div class="directory-item">
+      <div class="directory-left">
+        <span class="directory-emoji">✊✋</span>
+        <span class="directory-name">L-Fist + R-Palm</span>
+      </div>
+      <span class="directory-action" style="color: var(--accent-purple); border-color: rgba(168, 85, 247, 0.2); background: rgba(168, 85, 247, 0.05);">Refresh</span>
+    </div>
+  </div>
+
+  <footer>
+    Webcam Gesture Control &copy; 2026 V1.0.0
+  </footer>
+
+  <script src="popup.js"></script>
+</body>
+</html>

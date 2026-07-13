@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-color: #040407;
+      --card-bg: rgba(18, 18, 28, 0.4);
+      --card-border: rgba(255, 255, 255, 0.05);
+      --accent-indigo: #6366f1;
+      --accent-purple: #8b5cf6;
+      --accent-cyan: #06b6d4;
+      --indigo-glow: 0 0 20px rgba(99, 102, 241, 0.25);
+      --cyan-glow: 0 0 20px rgba(6, 182, 212, 0.25);
+      --text-main: #f4f4f5;
+      --text-muted: #a1a1aa;
+      --text-secondary: #71717a;
+      --success: #10b981;
+      --error: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+      overflow-y: auto;
+      background-image: 
+        radial-gradient(circle at 10% 15%, rgba(99, 102, 241, 0.05) 0%, transparent 40%),
+        radial-gradient(circle at 90% 85%, rgba(6, 182, 212, 0.05) 0%, transparent 40%);
+    }
+
+    /* Scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.1);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .container {
+      max-width: 1000px;
+      width: 100%;
+      background: rgba(10, 10, 16, 0.65);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 32px;
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.7);
+    }
+
+    .layout-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1.85fr;
+      gap: 32px;
+      margin-top: 20px;
+    }
+
+    .left-panel, .right-panel {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .left-panel {
+      border-right: 1px solid var(--card-border);
+      padding-right: 32px;
+    }
+
+    .icon-container {
+      font-size: 36px;
+      margin-bottom: 16px;
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--card-border);
+      filter: drop-shadow(0 0 10px rgba(99, 102, 241, 0.15));
+      align-self: center;
+      transition: transform 0.3s;
+    }
+
+    .icon-container:hover {
+      transform: scale(1.05) rotate(5deg);
+    }
+
+    h1 {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      margin-bottom: 8px;
+      text-align: center;
+      background: linear-gradient(135deg, #ffffff, #c084fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .intro-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.6;
+      margin-bottom: 18px;
+      text-align: center;
+    }
+
+    .steps {
+      text-align: left;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      font-size: 12px;
+    }
+
+    .step-item {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 12px;
+      align-items: flex-start;
+    }
+
+    .step-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .step-num {
+      background: rgba(99, 102, 241, 0.1);
+      color: #a5b4fc;
+      border: 1px solid rgba(99, 102, 241, 0.2);
+      width: 20px;
+      height: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      font-weight: 800;
+      font-size: 10px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .step-text {
+      color: #e4e4e7;
+      line-height: 1.5;
+    }
+
+    /* Webcam Preview Box */
+    .preview-box {
+      width: 100%;
+      height: 240px;
+      background: #020203;
+      border: 1.5px solid var(--card-border);
+      border-radius: 16px;
+      margin-bottom: 18px;
+      overflow: hidden;
+      position: relative;
+      display: none; /* Shown after activation */
+      transform: scaleX(-1); /* Mirrored */
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+    }
+
+    #test-video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    #test-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+    }
+
+    /* Dynamic high-tech scan laser line */
+    .preview-box::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent-cyan), transparent);
+      animation: scan-line 2.5s infinite linear;
+      opacity: 0.6;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    @keyframes scan-line {
+      0% { top: 0%; }
+      50% { top: 100%; }
+      100% { top: 0%; }
+    }
+
+    /* Corner viewport markers */
+    .preview-box::before {
+      content: '';
+      position: absolute;
+      top: 12px; left: 12px; right: 12px; bottom: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .preview-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(6, 182, 212, 0.85);
+      backdrop-filter: blur(4px);
+      box-shadow: var(--cyan-glow);
+      color: #000;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 5px;
+      z-index: 5;
+      transform: scaleX(-1); /* Un-mirror text */
+      letter-spacing: 0.5px;
+    }
+
+    /* Action Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      color: #ffffff;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 30px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      box-shadow: var(--indigo-glow);
+      outline: none;
+      width: 100%;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(99, 102, 241, 0.45);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--card-border);
+      color: #f4f4f5;
+      box-shadow: none;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.08);
+      box-shadow: none;
+      color: #ffffff;
+    }
+
+    /* Alerts */
+    .alert {
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-top: 14px;
+      display: none;
+      line-height: 1.5;
+      text-align: left;
+    }
+
+    .alert.success {
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+      color: var(--success);
+    }
+
+    .alert.error {
+      background: rgba(239, 68, 68, 0.08);
+      border: 1px solid rgba(239, 68, 68, 0.2);
+      color: var(--error);
+    }
+
+    /* Tabs System */
+    .tab-container {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--card-border);
+      padding-bottom: 10px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 6px 14px;
+      border-radius: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .tab-btn.active {
+      color: #ffffff;
+      background: var(--accent-indigo);
+      box-shadow: var(--indigo-glow);
+    }
+
+    /* Custom Gesture Panel */
+    .custom-gesture-panel {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+      height: 480px;
+      overflow-y: auto;
+      padding-right: 6px;
+    }
+
+    .custom-gesture-panel.active {
+      display: flex;
+    }
+
+    .panel-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .panel-row label {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .form-input, .form-select {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      color: #fff;
+      font-size: 13px;
+      outline: none;
+      transition: all 0.25s;
+    }
+
+    .form-input:focus, .form-select:focus {
+      border-color: var(--accent-cyan);
+      box-shadow: var(--cyan-glow);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .gesture-builder-card {
+      background: rgba(255, 255, 255, 0.01);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .gesture-builder-status {
+      font-size: 12px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: rgba(139, 92, 246, 0.1);
+      border: 1px solid rgba(139, 92, 246, 0.2);
+      color: #c084fc;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .gesture-builder-status.drawing {
+      background: rgba(6, 182, 212, 0.1);
+      border-color: rgba(6, 182, 212, 0.20);
+      color: var(--accent-cyan);
+    }
+
+    .gesture-builder-status.captured {
+      background: rgba(16, 185, 129, 0.1);
+      border-color: rgba(16, 185, 129, 0.2);
+      color: var(--success);
+    }
+
+    /* Saved Custom Gestures List */
+    .saved-gestures-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      margin-top: 10px;
+    }
+
+    .saved-gestures-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .saved-gesture-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--card-border);
+      padding: 10px 14px;
+      border-radius: 8px;
+      transition: border-color 0.2s;
+    }
+
+    .saved-gesture-item:hover {
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+
+    .saved-gesture-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .saved-gesture-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .saved-gesture-action {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.08);
+      border: 1px solid rgba(239, 68, 68, 0.2);
+      color: var(--error);
+      padding: 4px 10px;
+      font-size: 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 700;
+      transition: all 0.2s;
+    }
+
+    .btn-danger:hover {
+      background: var(--error);
+      color: #000;
+      box-shadow: 0 0 10px rgba(239, 68, 68, 0.35);
+    }
+
+    .playground-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--card-border);
+      margin-bottom: 18px;
+    }
+
+    .playground-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .active-badge {
+      font-size: 10px;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-muted);
+      padding: 4px 12px;
+      border-radius: 20px;
+      border: 1px solid var(--card-border);
+      transition: all 0.25s;
+    }
+
+    .gesture-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      max-height: 480px;
+      overflow-y: auto;
+      padding-right: 6px;
+    }
+
+    .gesture-card {
+      background: rgba(255, 255, 255, 0.015);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 14px 10px;
+      text-align: center;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .gesture-card:hover {
+      border-color: rgba(255, 255, 255, 0.1);
+      transform: translateY(-1px);
+    }
+
+    .gesture-card .g-emoji {
+      font-size: 24px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.3));
+    }
+
+    .gesture-card .g-name {
+      font-size: 11px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .gesture-card .g-action {
+      font-size: 9px;
+      color: var(--text-secondary);
+    }
+
+    /* Active Calibration styles */
+    .gesture-card.detected {
+      background: rgba(16, 185, 129, 0.04);
+      border-color: rgba(16, 185, 129, 0.5);
+      box-shadow: 0 0 15px rgba(16, 185, 129, 0.15);
+      transform: translateY(-2px) scale(1.02);
+    }
+
+    .gesture-card.detected .g-name {
+      color: var(--success);
+    }
+
+    .check-mark {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1px solid var(--card-border);
+      font-size: 8px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: transparent;
+      transition: all 0.2s;
+    }
+
+    .gesture-card.detected .check-mark {
+      background: var(--success);
+      border-color: var(--success);
+      color: #000;
+    }
+
+    .counter-badge {
+      font-size: 8px;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-muted);
+      border: 1px solid var(--card-border);
+      padding: 2px 6px;
+      border-radius: 5px;
+      margin-top: 2px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>Webcam Gesture Control Setup</h1>
+    
+    <div class="layout-grid">
+      
+      <!-- Calibration Feed -->
+      <div class="left-panel">
+        <div class="icon-container" id="panel-icon"><img src="icons/icon128.png" style="width: 48px; height: 48px; object-fit: contain;" alt="Logo"></div>
+        <p class="intro-desc" id="panel-desc">Grant webcam access to load the tracking model on the secure extension origin.</p>
+
+        <div class="steps" id="setup-steps">
+          <div class="step-item">
+            <div class="step-num">1</div>
+            <div class="step-text">Click the <strong>Allow Camera Access</strong> button.</div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">2</div>
+            <div class="step-text">Choose <strong>Allow</strong> in the browser prompt.</div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">3</div>
+            <div class="step-text">Test gestures in the live calibration preview.</div>
+          </div>
+        </div>
+
+        <div class="preview-box" id="test-preview-box">
+          <div class="preview-badge" id="live-state-badge">LOADING MODEL...</div>
+          <video id="test-video" autoplay muted playsinline></video>
+          <canvas id="test-canvas" width="320" height="240"></canvas>
+        </div>
+
+        <button class="btn" id="request-btn">Allow Camera Access</button>
+        <button class="btn btn-secondary" id="close-btn" style="display: none; margin-top: 10px;">Close Calibration Setup</button>
+
+        <div class="alert success" id="success-alert">
+          ✓ Onboarding complete! Open popup in tool bar, enable gestures, and start surfing!
+        </div>
+        <div class="alert error" id="error-alert">
+          ✗ Access Denied. Click the camera icon in Chrome's URL bar, allow permission, and refresh page to retry.
+        </div>
+      </div>
+
+      <!-- Testing Grid -->
+      <div class="right-panel">
+        <div class="tab-container">
+          <button class="tab-btn active" id="tab-static">Static Gestures</button>
+          <button class="tab-btn" id="tab-custom">Custom Motion Gestures</button>
+        </div>
+
+        <div class="playground-header" id="static-header">
+          <span class="playground-title">Live Calibration Playground</span>
+          <span class="active-badge" id="current-gesture-indicator">Offline</span>
+        </div>
+
+        <div class="gesture-grid" id="static-panel">
+          <!-- Gestures -->
+          <div class="gesture-card" id="g-fist">
+            <span class="check-mark">✓</span>
+            <span class="g-emoji">✊</span>
+            <span class="g-name">Fist</span>
+            <span class="g-action">Undo (Ctrl+Z)</span>
+            <span class="counter-badge" id="c-fist">0 hits</span>
+          </div>
+          <div class="gesture-card" id="g-open_palm">
+            <span class="check-mark">✓</span>
+            <span class="g-emoji">✋</span>
+            <span class="g-name">Open Palm</span>
+            <span class="g-action">Redo (Ctrl+Y)</span>
+            <span class="counter-badge" id="c-open_palm">0 hits</span>
+          </div>
+          <div class="gesture-card" id="g-pointing_up">
+            <span class="check-mark">✓</span>
+            <span class="g-emoji">👆</span>
+            <span class="g-name">Index Up</span>
+            <span class="g-action">Scroll Up</span>
+            <span class="counter-badge" id="c-pointing_up">0 hits</span>
+          </div>
+          <div class="gesture-card" id="g-pointing_down">
+            <span class="check-mark">✓</span>
+            <span class="g-emoji">👇</span>
+            <span class="g-name">Index Down</span>
+            <span class="g-action">Scroll Down</span>
+            <span class="counter-badge" id="c-pointing_down">0 hits</span>
+          </div>
+          <div class="gesture-card" id="g-swipe_left">
+            <span class="check-mark">✓</span>
+            <span class="g-emoji">👈</span>
+            <span class="g-name">Swipe Left</span>
+            <span class="g-action">Go Back</span>
+            <span class="counter-badge" id="c-swipe_left">0 hits</span>
+          </div>
+          <div class="gesture-card" id="g-swipe_right">
+            <span class="check-mark">✓</span>
+            <span class="g-emoji">👉</span>
+            <span class="g-name">Swipe Right</span>
+            <span class="g-action">Go Forward</span>
+            <span class="counter-badge" id="c-swipe_right">0 hits</span>
+          </div>
+          <div class="gesture-card" id="g-peace_sign">
+            <span class="check-mark">✓</span>
+            <span class="g-emoji">✌️</span>
+            <span class="g-name">Peace / V</span>
+            <span class="g-action">Copy (Ctrl+C)</span>
+            <span class="counter-badge" id="c-peace_sign">0 hits</span>
+          </div>
+          <div class="gesture-card" id="g-three_fingers">
+            <span class="check-mark">✓</span>
+            <span class="g-emoji">🤟</span>
+            <span class="g-name">Three Fingers</span>
+            <span class="g-action">Paste (Ctrl+V)</span>
+            <span class="counter-badge" id="c-three_fingers">0 hits</span>
+          </div>
+          <div class="gesture-card" id="g-pinky_thumb_out">
+            <span class="check-mark">✓</span>
+            <span class="g-emoji">🤙</span>
+            <span class="g-name">Pinky & Thumb</span>
+            <span class="g-action">Cut (Ctrl+X)</span>
+            <span class="counter-badge" id="c-pinky_thumb_out">0 hits</span>
+          </div>
+          <div class="gesture-card" id="g-thumbs_up">
+            <span class="check-mark">✓</span>
+            <span class="g-emoji">👍</span>
+            <span class="g-name">Thumbs Up</span>
+            <span class="g-action">Save (Ctrl+S)</span>
+            <span class="counter-badge" id="c-thumbs_up">0 hits</span>
+          </div>
+          <div class="gesture-card" id="g-thumbs_down">
+            <span class="check-mark">✓</span>
+            <span class="g-emoji">👎</span>
+            <span class="g-name">Thumbs Down</span>
+            <span class="g-action">Close Tab</span>
+            <span class="counter-badge" id="c-thumbs_down">0 hits</span>
+          </div>
+          <div class="gesture-card" id="g-pinch">
+            <span class="check-mark">✓</span>
+            <span class="g-emoji">🤏</span>
+            <span class="g-name">Pinch</span>
+            <span class="g-action">Select All</span>
+            <span class="counter-badge" id="c-pinch">0 hits</span>
+          </div>
+          <div class="gesture-card" id="g-four_fingers">
+            <span class="check-mark">✓</span>
+            <span class="g-emoji">🖐️</span>
+            <span class="g-name">Four Fingers</span>
+            <span class="g-action">New Tab</span>
+            <span class="counter-badge" id="c-four_fingers">0 hits</span>
+          </div>
+          <div class="gesture-card" id="g-crossed_fingers">
+            <span class="check-mark">✓</span>
+            <span class="g-emoji">🤞</span>
+            <span class="g-name">Crossed</span>
+            <span class="g-action">Find (Ctrl+F)</span>
+            <span class="counter-badge" id="c-crossed_fingers">0 hits</span>
+          </div>
+          <div class="gesture-card" id="g-ok_sign">
+            <span class="check-mark">✓</span>
+            <span class="g-emoji">👌</span>
+            <span class="g-name">OK Sign</span>
+            <span class="g-action">Screenshot</span>
+            <span class="counter-badge" id="c-ok_sign">0 hits</span>
+          </div>
+          <!-- Two Hand -->
+          <div class="gesture-card" id="g-zoom_in">
+            <span class="check-mark">✓</span>
+            <span class="g-emoji">✊✊</span>
+            <span class="g-name">Both Fists</span>
+            <span class="g-action">Zoom In</span>
+            <span class="counter-badge" id="c-zoom_in">0 hits</span>
+          </div>
+          <div class="gesture-card" id="g-zoom_out">
+            <span class="check-mark">✓</span>
+            <span class="g-emoji">✋✋</span>
+            <span class="g-name">Both Palms</span>
+            <span class="g-action">Zoom Out</span>
+            <span class="counter-badge" id="c-zoom_out">0 hits</span>
+          </div>
+          <div class="gesture-card" id="g-refresh_page">
+            <span class="check-mark">✓</span>
+            <span class="g-emoji">✊✋</span>
+            <span class="g-name">Fist + Palm</span>
+            <span class="g-action">Refresh Page</span>
+            <span class="counter-badge" id="c-refresh_page">0 hits</span>
+          </div>
+        </div>
+
+        <!-- Custom Gestures Panel -->
+        <div class="custom-gesture-panel" id="custom-panel">
+          <div class="gesture-builder-card">
+            <h3 style="font-size: 14px; font-weight: 700; color: var(--accent-cyan);">Record Custom Motion Gesture</h3>
+            <p style="font-size: 11px; color: var(--text-muted); line-height: 1.4; margin-top: 4px;">
+              Record a custom shape by drawing in the air. 
+              <strong>How to draw:</strong> Click "Start Recording", then hold a <strong>Pinch (🤏)</strong> in front of the camera and draw your shape. Release the pinch when finished.
+            </p>
+            
+            <div class="gesture-builder-status" id="builder-status" style="margin-top: 8px;">Status: Ready to Record</div>
+            
+            <div class="panel-row" id="builder-form" style="display: none; margin-top: 8px;">
+              <label for="custom-gesture-name">Gesture Name</label>
+              <input type="text" id="custom-gesture-name" class="form-input" placeholder="e.g. Draw Circle, Checkmark..." autocomplete="off">
+              
+              <label for="custom-gesture-action" style="margin-top: 8px;">Action Mapped</label>
+              <select id="custom-gesture-action" class="form-select">
+                <option value="scroll_top">Scroll to Top</option>
+                <option value="scroll_bottom">Scroll to Bottom</option>
+                <option value="new_tab">Open New Tab</option>
+                <option value="close_tab">Close Current Tab</option>
+                <option value="refresh_page">Refresh Page</option>
+                <option value="go_back">Go Back</option>
+                <option value="go_forward">Go Forward</option>
+                <option value="zoom_in">Zoom In</option>
+                <option value="zoom_out">Zoom Out</option>
+              </select>
+              
+              <button class="btn" id="save-custom-btn" style="margin-top: 12px; padding: 10px;">Save Custom Gesture</button>
+            </div>
+
+            <button class="btn" id="record-custom-btn" style="padding: 10px; margin-top: 12px;">Start Recording</button>
+          </div>
+
+          <div class="saved-gestures-title" style="margin-top: 16px; margin-bottom: 8px;">Saved Custom Gestures</div>
+          <div class="saved-gestures-list" id="saved-gestures-list">
+            <div style="font-size: 11px; color: var(--text-muted); padding: 10px; text-align: center; border: 1px dashed var(--card-border); border-radius: 8px;">No custom gestures saved yet.</div>
+          </div>
+        </div>
+      </div>
+      
+    </div>
+
+    <!-- Diagnostic Console -->
+    <div id="debug-log-console" style="margin-top: 24px; background: #07070a; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 14px; overflow: hidden; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);">
+      <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; background: rgba(255, 255, 255, 0.02); border-bottom: 1px solid rgba(255, 255, 255, 0.05);">
+        <div style="display: flex; gap: 6px; align-items: center;">
+          <span style="width: 8px; height: 8px; border-radius: 50%; background: #ef4444; display: inline-block;"></span>
+          <span style="width: 8px; height: 8px; border-radius: 50%; background: #fbbf24; display: inline-block;"></span>
+          <span style="width: 8px; height: 8px; border-radius: 50%; background: #10b981; display: inline-block;"></span>
+          <span style="color: #a1a1aa; font-family: monospace; font-size: 10px; font-weight: 700; margin-left: 8px; letter-spacing: 0.5px; text-transform: uppercase;">Diagnostic Console Log</span>
+        </div>
+        <span style="color: rgba(6, 182, 212, 0.85); font-family: monospace; font-size: 10px; font-weight: 700; letter-spacing: 0.5px;">SYSTEM STATUS</span>
+      </div>
+      <div id="debug-log-output" style="padding: 16px; font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace; font-size: 11px; color: #10b981; max-height: 150px; overflow-y: auto; text-align: left; line-height: 1.5; background: #040406;">Waiting for camera access...</div>
+    </div>
+
+  </div>
+
+  <script src="gesture_detector.js"></script>
+  <script src="webcam_setup.js"></script>
+</body>
+</html>

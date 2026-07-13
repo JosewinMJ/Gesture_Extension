@@ -1,0 +1,371 @@
+/**
+ * Webcam Gesture Control - Injected CSS (styles.css)
+ * 
+ * Styles the floating preview box, toast notifications, and custom search bar.
+ * Designed with a modern obsidian glassmorphism (frosted glass) aesthetic.
+ */
+
+/* Scope all extension styles under namespace to avoid webpage conflicts */
+#gesture-control-container,
+#gesture-toast,
+#gesture-search-bar {
+  box-sizing: border-box;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  margin: 0;
+  padding: 0;
+}
+
+/* --- FLOATING PREVIEW CONTAINER --- */
+#gesture-control-container {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 190px;
+  display: flex;
+  flex-direction: column;
+  background: rgba(10, 10, 16, 0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  box-shadow: 0 15px 45px rgba(0, 0, 0, 0.6);
+  z-index: 999999;
+  overflow: hidden;
+  transition: width 0.3s cubic-bezier(0.25, 0.8, 0.25, 1), height 0.3s cubic-bezier(0.25, 0.8, 0.25, 1), border-color 0.3s ease;
+  user-select: none;
+}
+
+#gesture-control-container:hover {
+  border-color: rgba(6, 182, 212, 0.4); /* Cyan highlight on hover */
+}
+
+/* Minimized State */
+#gesture-control-container.minimized {
+  width: 150px;
+  height: 40px;
+}
+
+/* Header & Drag Handle */
+#gesture-control-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 14px;
+  background: rgba(0, 0, 0, 0.3);
+  cursor: move;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.gesture-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.9);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  letter-spacing: 0.3px;
+}
+
+/* Status Indicator Dot */
+#gesture-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+  position: relative;
+  transition: all 0.3s;
+}
+
+#gesture-status-dot.active {
+  background-color: #10b981; /* Green */
+  box-shadow: 0 0 10px #10b981;
+  animation: pulse-green-glow 2s infinite ease-in-out;
+}
+
+#gesture-status-dot.inactive {
+  background-color: #71717a; /* Grey */
+}
+
+#gesture-status-dot.error {
+  background-color: #ef4444; /* Red */
+  box-shadow: 0 0 10px #ef4444;
+}
+
+#gesture-status-dot.csp {
+  background-color: #f59e0b; /* Orange */
+  box-shadow: 0 0 10px #f59e0b;
+}
+
+@keyframes pulse-green-glow {
+  0%, 100% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.5);
+  }
+  70% {
+    transform: scale(1.1);
+    box-shadow: 0 0 0 6px rgba(16, 185, 129, 0);
+  }
+}
+
+.gesture-controls button {
+  background: none;
+  border: none;
+  color: rgba(255, 255, 255, 0.5);
+  cursor: pointer;
+  font-size: 10px;
+  padding: 3px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.gesture-controls button:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+/* Video Wrapper & Elements */
+#gesture-video-wrapper {
+  position: relative;
+  width: 100%;
+  height: 140px;
+  background: #020203;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  /* Mirror the webcam and canvas together */
+  transform: scaleX(-1);
+}
+
+#gesture-control-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+#gesture-control-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+}
+
+#gesture-status-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(8, 8, 12, 0.95);
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 10px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 12px;
+  z-index: 3;
+  /* Un-mirror for readable text in the overlay */
+  transform: scaleX(-1);
+  line-height: 1.4;
+}
+
+/* Floating Preview scanning laser line */
+#gesture-video-wrapper::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(6, 182, 212, 0.8), transparent);
+  animation: float-scan-line 3s infinite linear;
+  opacity: 0.5;
+  z-index: 4;
+  pointer-events: none;
+}
+
+@keyframes float-scan-line {
+  0% { top: 0%; }
+  50% { top: 100%; }
+  100% { top: 0%; }
+}
+
+/* Gesture Text Overlay */
+#gesture-text-overlay {
+  padding: 10px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+  color: #06b6d4;
+  background: rgba(0, 0, 0, 0.2);
+  border-top: 1px solid rgba(255, 255, 255, 0.04);
+  text-transform: capitalize;
+  text-shadow: 0 0 10px rgba(6, 182, 212, 0.35);
+  letter-spacing: 0.3px;
+}
+
+/* --- FLOATING TOAST FEEDBACK --- */
+#gesture-toast {
+  position: fixed;
+  bottom: 25px;
+  left: 25px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 22px;
+  background: rgba(10, 10, 16, 0.88);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(99, 102, 241, 0.3);
+  border-radius: 14px;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.55), 0 0 20px rgba(99, 102, 241, 0.15);
+  color: #fff;
+  font-weight: 700;
+  font-size: 14px;
+  z-index: 1000000;
+  pointer-events: none;
+  animation: toast-slide-in 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.gesture-toast-glow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 14px;
+  box-shadow: inset 0 0 14px rgba(99, 102, 241, 0.2);
+  z-index: -1;
+}
+
+#gesture-toast.fade-out {
+  animation: toast-fade-out 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes toast-slide-in {
+  from {
+    transform: translateY(20px) scale(0.92);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes toast-fade-out {
+  from {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-10px) scale(0.95);
+    opacity: 0;
+  }
+}
+
+/* --- CUSTOM SEARCH BAR (FIND ON PAGE) --- */
+#gesture-search-bar {
+  position: fixed;
+  top: 25px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px;
+  background: rgba(10, 10, 16, 0.88);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 30px;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.45), 0 0 20px rgba(139, 92, 246, 0.08);
+  z-index: 999999;
+  animation: search-slide-down 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  transition: border-color 0.25s, box-shadow 0.25s;
+}
+
+#gesture-search-bar:focus-within {
+  border-color: rgba(139, 92, 246, 0.5); /* Violet glow on focus */
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5), 0 0 25px rgba(139, 92, 246, 0.2);
+}
+
+#gesture-search-bar.search-exit {
+  animation: search-slide-up 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+#gesture-search-input {
+  background: none;
+  border: none;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 500;
+  outline: none;
+  width: 190px;
+  padding: 4px 6px;
+}
+
+#gesture-search-input::placeholder {
+  color: rgba(255, 255, 255, 0.35);
+}
+
+.search-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.search-actions button {
+  background: rgba(255, 255, 255, 0.04);
+  border: none;
+  color: rgba(255, 255, 255, 0.7);
+  cursor: pointer;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  transition: all 0.2s ease;
+}
+
+.search-actions button:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  transform: scale(1.05);
+}
+
+#gesture-search-close:hover {
+  background: rgba(239, 68, 68, 0.2);
+  color: #ef4444;
+}
+
+@keyframes search-slide-down {
+  from {
+    transform: translate(-50%, -24px);
+    opacity: 0;
+  }
+  to {
+    transform: translate(-50%, 0);
+    opacity: 1;
+  }
+}
+
+@keyframes search-slide-up {
+  from {
+    transform: translate(-50%, 0);
+    opacity: 1;
+  }
+  to {
+    transform: translate(-50%, -24px);
+    opacity: 0;
+  }
+}
